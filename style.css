@@ -74,7 +74,8 @@ button { font: inherit; }
 ::selection { color: #F8F4ED; background: var(--mahogany); }
 main, .site-footer { position: relative; z-index: 1; }
 
-.ambient-orb { width: min(150vw, 2200px); aspect-ratio: 1; position: absolute; z-index: 0; bottom: 0; left: 0; overflow: hidden; border-radius: 50%; background: url("assets/medina-mandala-luxe.png") center / cover no-repeat; opacity: .2; mix-blend-mode: multiply; pointer-events: none; transform: translate(-50%, 50%) rotate(0deg); transform-origin: center; animation: ambient-turn 72s linear infinite; }
+.ambient-orb { width: min(150vw, 2200px); aspect-ratio: 1; position: absolute; z-index: 0; bottom: 0; left: 0; opacity: .2; mix-blend-mode: multiply; pointer-events: none; transform: translate(-50%, 50%); }
+.ambient-orb::before { position: absolute; inset: 0; background: url("assets/medina-mandala-luxe.png") center / contain no-repeat; transform-origin: center; animation: ambient-turn 72s linear infinite; content: ""; }
 
 .hero { max-width: 1500px; min-height: 645px; position: relative; isolation: isolate; overflow: hidden; margin: 8px auto 0; padding: 16px clamp(20px, 5.5vw, 78px) 25px; border: 1px solid rgba(77,52,45,.1); border-radius: 17px; color: var(--mahogany); background: rgba(237,231,219,.72); }
 .site-header { min-height: 58px; position: relative; z-index: 2; width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(77,52,45,.08); border-radius: 999px; color: var(--ink); background: var(--surface); }
@@ -236,12 +237,12 @@ h1, h2, h3, h4, p { margin-top: 0; }
   .section-wrap { padding-right: 13px; padding-left: 13px; }
 }
 
-@keyframes ambient-turn { to { transform: translate(-50%, 50%) rotate(360deg); } }
+@keyframes ambient-turn { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
-  .ambient-orb { animation: none; }
+  .ambient-orb::before { animation: none; }
 }
 
 /* Deep burgundy site theme */
