@@ -2226,11 +2226,16 @@ h4,
   }
 }
 
-/* Show the full category artwork on phones. */
+/* Bring category products closer and blend the artwork into mobile cards. */
 @media (max-width: 760px) {
+  .catalog-section .category-card {
+    background-color: #F1DEC3;
+  }
+
   .catalog-section .category-card .category-visual {
-    background-size: contain;
+    background-color: #F1DEC3;
+    background-size: 175% auto;
     background-repeat: no-repeat;
-    background-position: center;
+    background-position: center 56%;
   }
 }
