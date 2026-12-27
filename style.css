@@ -2226,3 +2226,11 @@ h4,
   }
 }
 
+/* Show the full category artwork on phones. */
+@media (max-width: 760px) {
+  .catalog-section .category-card .category-visual {
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+}
