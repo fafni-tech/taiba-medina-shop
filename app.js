@@ -239,7 +239,7 @@
     const message = ["Здравствуйте! Хочу оформить заказ:", "", "Адрес доставки: " + deliveryAddress.value.trim(), "", ...Array.from(cart.entries()).map(function (entry) {
       const product = productById.get(entry[0]);
       return product ? "• " + product.name + " — " + entry[1] + " шт." : "";
-    }).filter(Boolean), "", "Подскажите, пожалуйста, по наличию и отправке в Дагестан."].join("\n");
+    }).filter(Boolean)].join("\n");
     sendOrder.href = "https://t.me/VOP_Q?text=" + encodeURIComponent(message);
   }
 
