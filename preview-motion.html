@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Предпросмотр фона — طيبة</title>
+  <style>
+    :root { --green: #30412f; --gold: #b99a59; --paper: #f6f4ee; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; color: var(--green); font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #e9e3d5; }
+    .stage { min-height: 100vh; position: relative; isolation: isolate; overflow: hidden; padding: 16px clamp(12px, 4vw, 64px) 24px; }
+    .wallpaper { width: 170vmax; height: 170vmax; position: absolute; z-index: -2; top: 50%; left: 50%; background: url("assets/medina-pattern.jpg") center 62% / cover no-repeat; transform-origin: center; animation: slow-turn 58s linear infinite; }
+    .wash { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(246,244,238,.94), rgba(246,244,238,.8) 48%, rgba(246,244,238,.38)); }
+    .nav { width: min(100%, 1320px); min-height: 58px; margin: 0 auto; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; border-radius: 999px; background: #fffefa; box-shadow: 0 4px 22px rgba(40,48,35,.08); }
+    .brand { display: flex; flex-direction: column; line-height: 1; }
+    .brand strong { font-family: "Arabic Typesetting", "Traditional Arabic", serif; font-size: 30px; font-weight: 400; }
+    .brand small { margin-top: 3px; color: #77796f; font-size: 7px; letter-spacing: .14em; }
+    .nav-links { display: flex; gap: 30px; color: #65695f; font-size: 11px; }
+    .telegram { padding: 10px 15px; border-radius: 999px; color: #fffefa; background: var(--green); font-size: 10px; font-weight: 700; }
+    .content { width: min(100%, 1220px); min-height: calc(100vh - 139px); margin: 0 auto; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 25px; }
+    .copy { padding: 25px 0 50px; }
+    .eyebrow { color: #60734f; font-size: 9px; font-weight: 800; letter-spacing: .18em; }
+    h1 { margin: 18px 0 15px; color: var(--green); font-family: Georgia, "Times New Roman", serif; font-size: clamp(52px, 6.5vw, 82px); font-weight: 400; line-height: 1; letter-spacing: -.055em; }
+    .description { max-width: 410px; color: #5d6258; font-size: 13px; line-height: 1.8; }
+    .actions { display: flex; align-items: center; gap: 22px; margin-top: 23px; }
+    .primary { padding: 15px 20px; border-radius: 999px; color: #fffefa; background: var(--green); font-size: 10px; font-weight: 700; }
+    .secondary { color: var(--green); font-size: 10px; font-weight: 700; }
+    .calligraphy { justify-self: center; color: var(--green); font-family: "Arabic Typesetting", "Traditional Arabic", serif; font-size: clamp(150px, 19vw, 255px); line-height: .9; text-shadow: 0 5px 24px rgba(48,65,47,.15); }
+    .facts { width: min(100%, 1220px); min-height: 76px; margin: 0 auto; padding: 12px 20px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; border-radius: 11px; background: #fffefa; box-shadow: 0 4px 22px rgba(40,48,35,.07); }
+    .fact { padding: 0 14px; border-right: 1px solid #e3e0d7; }
+    .fact:last-child { border: 0; }
+    .fact strong, .fact small { display: block; }
+    .fact strong { font-family: Georgia, "Times New Roman", serif; font-size: 15px; font-weight: 400; }
+    .fact small { margin-top: 3px; color: #77796f; font-size: 8px; }
+    .motion-note { position: absolute; right: 22px; bottom: 8px; color: rgba(48,65,47,.58); font-size: 8px; letter-spacing: .08em; }
+    @keyframes slow-turn {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @media (max-width: 700px) {
+      .stage { padding: 10px 10px 15px; }
+      .nav { min-height: 52px; padding: 0 12px; }
+      .brand strong { font-size: 25px; }
+      .nav-links { gap: 12px; font-size: 9px; }
+      .telegram { padding: 8px 10px; font-size: 0; }
+      .telegram::after { content: "↗"; font-size: 13px; }
+      .content { min-height: auto; padding: 38px 8px 12px; grid-template-columns: 1fr; gap: 0; }
+      h1 { font-size: clamp(46px, 12vw, 60px); }
+      .description { max-width: 340px; font-size: 11px; }
+      .actions { margin-top: 18px; }
+      .calligraphy { justify-self: center; margin: -5px 0 5px; font-size: clamp(125px, 38vw, 175px); }
+      .facts { grid-template-columns: repeat(2, 1fr); padding: 9px; }
+      .fact { min-height: 48px; padding: 7px 9px; border-right: 0; }
+      .fact:nth-child(odd) { border-right: 1px solid #e3e0d7; }
+      .fact:nth-child(-n+2) { border-bottom: 1px solid #e3e0d7; }
+      .motion-note { right: 13px; bottom: 2px; font-size: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .wallpaper { animation: none; } }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="wallpaper" aria-hidden="true"></div>
+    <div class="wash" aria-hidden="true"></div>
+    <header class="nav">
+      <div class="brand"><strong lang="ar" dir="rtl">طيبة</strong><small>МЕДИНА · ДАГЕСТАН</small></div>
+      <nav class="nav-links" aria-label="Разделы"><span>Каталог</span><span>Контакты</span></nav>
+      <span class="telegram">Telegram ↗</span>
+    </header>
+    <section class="content">
+      <div class="copy">
+        <p class="eyebrow">МАГАЗИН В МЕДИНЕ</p>
+        <h1>Тепло Медины<br>ближе к дому</h1>
+        <p class="description">Бухуры, парфюмы и аксессуары из Медины. Отправляем товары в Дагестан.</p>
+        <div class="actions"><span class="primary">Собрать заказ　↘</span><span class="secondary">Связаться　↗</span></div>
+      </div>
+      <div class="calligraphy" lang="ar" dir="rtl">طيبة</div>
+    </section>
+    <div class="facts">
+      <div class="fact"><strong>Медина</strong><small>город магазина</small></div>
+      <div class="fact"><strong>Дагестан</strong><small>направление отправки</small></div>
+      <div class="fact"><strong>9:00–21:00</strong><small>часы работы</small></div>
+      <div class="fact"><strong>@VOP_Q</strong><small>Telegram</small></div>
+    </div>
+    <span class="motion-note">ПРЕДПРОСМОТР · ФОН МЕДЛЕННО ВРАЩАЕТСЯ</span>
+  </main>
+</body>
+</html>

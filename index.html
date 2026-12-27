@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4A121D">
+  <meta name="description" content="Бухуры, парфюмы и аксессуары из Медины с отправкой в Дагестан.">
+  <title>طيبة — товары из Медины</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="catalog.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="ambient-orb" aria-hidden="true"></div>
+      <header class="site-header">
+        <div class="header-left">
+          <img class="header-calligraphy" src="assets/taiba-calligraphy-transparent.png" alt="طيبة" lang="ar" dir="rtl">
+          <nav class="main-nav" aria-label="Главное меню">
+            <a href="#catalog">Каталог</a>
+            <a href="#contacts">Контакты</a>
+          </nav>
+        </div>
+          <a class="header-telegram" href="https://t.me/VOP_Q" target="_blank" rel="noreferrer"><span class="telegram-label">Telegram</span><svg class="telegram-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"></path></svg></a>
+      </header>
+
+      <div class="hero-main">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span>МАГАЗИН В МЕДИНЕ</p>
+          <h1 id="hero-title">Тепло Медины<br>ближе к дому</h1>
+          <p class="hero-text">Бухуры, парфюмы и аксессуары из Медины. Отправляем товары в Дагестан.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#catalog">Собрать заказ <span aria-hidden="true">↘</span></a>
+            <a class="text-link" href="#contacts">Связаться <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <img class="hero-logo-art" src="assets/taiba-calligraphy-transparent.png" alt="طيبة" lang="ar" dir="rtl">
+      </div>
+
+    </section>
+
+    <section class="catalog-section section-wrap" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span>ВЫБЕРИТЕ СВОЁ</p>
+          <div class="catalog-title-row">
+            <img class="catalog-calligraphy" src="assets/taiba-calligraphy-transparent.png" alt="طيبة" lang="ar" dir="rtl">
+            <h2 id="catalog-title">Каталог</h2>
+          </div>
+        </div>
+        <div class="catalog-heading-tools">
+          <p class="section-intro">Товары из Медины с отправкой в Дагестан.<br class="desktop-break"> Напишите нам, если нужна помощь с выбором.</p>
+          <div class="currency-switch" role="group" aria-label="Валюта цен">
+            <button type="button" data-currency="RUB" aria-pressed="true">₽ RUB</button>
+            <button type="button" data-currency="SAR" aria-pressed="false">﷼ SAR</button>
+          </div>
+          <span class="exchange-rate">Курс: 1 SAR ≈ 21,84 ₽</span>
+        </div>
+      </div>
+
+      <div class="catalog-grid" id="catalog-grid" aria-live="polite">
+        <p class="catalog-loading">Загружаем каталог…</p>
+      </div>
+
+      <dialog class="catalog-dialog" id="catalog-dialog" aria-labelledby="catalog-dialog-title">
+        <div class="catalog-dialog-panel">
+          <div class="catalog-dialog-heading">
+            <div class="catalog-dialog-copy">
+              <p class="eyebrow" id="catalog-dialog-eyebrow"><span class="eyebrow-line"></span>КАТАЛОГ ИЗ МЕДИНЫ</p>
+              <h2 id="catalog-dialog-title">Каталог</h2>
+              <p class="catalog-dialog-description" id="catalog-dialog-description"></p>
+            </div>
+            <button class="catalog-dialog-close" id="catalog-dialog-close" type="button" aria-label="Закрыть каталог">×</button>
+          </div>
+          <div class="modal-product-grid" id="catalog-dialog-products" aria-live="polite"></div>
+        </div>
+      </dialog>
+
+      <section class="order-panel" id="order" aria-labelledby="order-title">
+        <div class="order-heading">
+          <div class="order-icon" aria-hidden="true"><img class="order-logo" src="assets/taiba-calligraphy-transparent.png" alt=""></div>
+          <div>
+            <p class="eyebrow">ВАШ ВЫБОР</p>
+            <h3 id="order-title">Собрать заказ</h3>
+          </div>
+          <button class="mobile-order-close" id="mobile-order-close" type="button" aria-label="Закрыть корзину">×</button>
+        </div>
+        <div class="order-content">
+          <ul class="order-items" id="order-items" aria-live="polite">
+            <li class="order-empty">Пока ничего нет. Добавьте товары из каталога.</li>
+          </ul>
+          <div class="delivery-address-field">
+            <div class="delivery-address-heading">
+              <label for="delivery-address">Адрес доставки</label>
+            </div>
+            <textarea id="delivery-address" name="delivery-address" rows="2" maxlength="500" autocomplete="street-address" aria-describedby="delivery-address-hint" placeholder="Город, улица, дом, квартира" required></textarea>
+            <p class="delivery-address-hint" id="delivery-address-hint">Обязательное поле. Адрес будет добавлен в сообщение Telegram.</p>
+          </div>
+          <div class="order-bottom">
+            <p class="order-total"><span>Итого</span><strong id="order-total">Добавьте товары</strong></p>
+            <a class="button button-dark is-disabled" id="send-order" href="https://t.me/VOP_Q" target="_blank" rel="noreferrer" aria-disabled="true">Продолжить в Telegram <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <dialog class="product-gallery" id="bukhury-gallery" data-gallery-dialog aria-labelledby="bukhury-gallery-title">
+      <div class="gallery-panel">
+        <div class="gallery-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span>РАЗДЕЛ БУХУРЫ</p>
+            <h2 id="bukhury-gallery-title">Фотографии</h2>
+          </div>
+          <button class="gallery-close" type="button" aria-label="Закрыть фотогалерею">×</button>
+        </div>
+        <div class="product-gallery-grid">
+          <figure><img src="assets/catalog/bukhury-01.jpg" alt="Бахур, парфюмерные флаконы и золотая бахурница"></figure>
+          <figure><img src="assets/catalog/bukhury-02.jpg" alt="Золотая бахурница и упаковка с геометрическим узором"></figure>
+          <figure><img src="assets/catalog/bukhury-03.jpg" alt="Бахур Emirates, баночка бахура и деревянная бахурница"></figure>
+          <figure><img src="assets/catalog/bukhury-04.jpg" alt="Золотая бахурница с дымом и упаковка бахура"></figure>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="product-gallery" id="perfumes-gallery" data-gallery-dialog aria-labelledby="perfumes-gallery-title">
+      <div class="gallery-panel">
+        <div class="gallery-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span>РАЗДЕЛ ПАРФЮМЫ</p>
+            <h2 id="perfumes-gallery-title">Фотографии</h2>
+          </div>
+          <button class="gallery-close" type="button" aria-label="Закрыть фотогалерею">×</button>
+        </div>
+        <div class="product-gallery-grid">
+          <figure><img src="assets/catalog/perfume-01.jpg" alt="Парфюм Lattafa Hayaati в синем флаконе и коробке"></figure>
+          <figure><img src="assets/catalog/perfume-02.jpg" alt="Парфюм Lattafa Hayaati в чёрном флаконе и коробке"></figure>
+          <figure><img src="assets/catalog/perfume-03.jpg" alt="Парфюм Lattafa Khamrah в янтарном флаконе и коробке"></figure>
+          <figure><img src="assets/catalog/perfume-04.jpg" alt="Парфюм Ameerat Al Arab в бордовом флаконе и коробке"></figure>
+          <figure><img src="assets/catalog/perfume-05.jpg" alt="Флакон парфюма Ameerat Al Arab"></figure>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="product-gallery" id="accessories-gallery" data-gallery-dialog aria-labelledby="accessories-gallery-title">
+      <div class="gallery-panel">
+        <div class="gallery-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span>РАЗДЕЛ АКСЕССУАРЫ</p>
+            <h2 id="accessories-gallery-title">Фотографии</h2>
+          </div>
+          <button class="gallery-close" type="button" aria-label="Закрыть фотогалерею">×</button>
+        </div>
+        <div class="product-gallery-grid">
+          <figure><img src="assets/catalog/accessory-01.jpg" alt="Зелёная бутылка Rawdah Gift с цветочным узором"></figure>
+          <figure><img src="assets/catalog/accessory-02.jpg" alt="Зелёная бутылка с цветочным узором, вид с другой стороны"></figure>
+          <figure><img src="assets/catalog/accessory-03.jpg" alt="Чёрная бутылка Gift of Alharamayn с цветочным узором"></figure>
+        </div>
+      </div>
+    </dialog>
+
+    <section class="contact-section" id="contacts" aria-labelledby="contacts-title">
+      <div class="contact-inner">
+        <div class="contact-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span>МЫ НА СВЯЗИ</p>
+          <h2 id="contacts-title">Давайте<br>обсудим ваш заказ</h2>
+          <p>Поможем с выбором и ответим на вопросы.</p>
+        </div>
+        <div class="contact-card">
+          <span class="contact-card-label">ТЕЛЕГРАМ</span>
+          <a class="contact-handle" href="https://t.me/VOP_Q" target="_blank" rel="noreferrer">@VOP_Q <span aria-hidden="true">↗</span></a>
+          <span class="contact-rule"></span>
+          <div class="contact-meta">
+            <div><span class="contact-card-label">ЧАСЫ РАБОТЫ</span><strong class="contact-hours">9:00–21:00</strong></div>
+            <div><span class="contact-card-label">ГОРОД</span><strong class="contact-hours">Медина</strong></div>
+          </div>
+          <span class="contact-city">Отправка товаров в Дагестан</span>
+        </div>
+      </div>
+      <div class="contact-decoration" aria-hidden="true">
+        <img src="assets/taiba-calligraphy-transparent.png" alt="">
+      </div>
+    </section>
+  </main>
+
+  <button class="desktop-cart-toggle" id="desktop-cart-toggle" type="button" aria-controls="order" aria-expanded="false">
+    <span>Корзина</span>
+    <span class="desktop-cart-count" id="desktop-cart-count">0</span>
+  </button>
+
+  <div class="mobile-cart-bar" id="mobile-cart-bar" aria-live="polite">
+    <div class="mobile-cart-summary">
+      <strong id="mobile-cart-count">0 позиций</strong>
+      <span id="mobile-cart-total">0 ₽</span>
+    </div>
+    <button class="mobile-cart-button" id="mobile-cart-button" type="button" aria-controls="order" aria-expanded="false">Корзина</button>
+  </div>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="#home" aria-label="طيبة — на главную">
+      <img src="assets/taiba-calligraphy-transparent.png" alt="">
+    </a>
+    <span>Медина · Дагестан</span>
+    <a href="#home">Наверх ↑</a>
+  </footer>
+</body>
+</html>
