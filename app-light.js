@@ -28,7 +28,8 @@
     RUB: new Intl.NumberFormat("ru-RU", {
       style: "currency",
       currency: "RUB",
-      maximumFractionDigits: 0
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
     }),
     SAR: new Intl.NumberFormat("ru-RU", {
       style: "currency",
@@ -64,9 +65,12 @@
     });
   }
 
-  function catalogCategories() {
-    return Array.isArray(window.TAIBA_CATALOG) ? window.TAIBA_CATALOG : [];
-  }
+  let liveCategories = [];
+  let catalogStatus = "loading";
+  let pendingRequest = null;
+  let refreshTimer;
+  let snapshotKey = null;
+  function catalogCategories() { return liveCategories; }
 
   function allProducts() {
     return catalogCategories().reduce(function (products, category) {
@@ -132,9 +136,9 @@
       const price = formatMoney(item.price);
       const quantity = cart.get(item.id) || 0;
       const image = item.image
-        ? '<img class="product-image" src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.imageAlt || item.name || "Товар") + '" loading="lazy">'
+        ? '<img class="product-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.imageAlt || item.name || "Товар") + '" loading="lazy">'
         : '<div class="product-image product-image-placeholder" aria-hidden="true">' + escapeHtml(categorySymbol || "✧") + '</div>';
-      const controls = quantity
+      const controls = !item.available ? '<span class="product-availability">Нет в наличии</span>' : quantity
         ? '<div class="product-stepper" aria-label="Количество товара в корзине">' +
           '<button class="product-step-button" type="button" data-catalog-decrease="' + itemId + '" aria-label="Уменьшить количество: ' + itemName + '">−</button>' +
           '<span class="product-step-count" aria-live="polite">' + quantity + '</span>' +
@@ -176,6 +180,9 @@
   }
 
   function renderFilters() {
+    const hasData = catalogStatus === "ready";
+    searchField.disabled = !hasData;
+    if (!hasData) { filterRoot.replaceChildren(); return; }
     const categories = catalogCategories();
     if (activeFilterId && !categories.some(category => category.id === activeFilterId)) activeFilterId = "";
     const filters = [{id:"", name:"Все товары"}].concat(categories);
@@ -186,6 +193,15 @@
   }
 
   function renderCatalog() {
+    if (catalogStatus !== "ready") {
+      resultCount.textContent = "";
+      catalogRoot.setAttribute("aria-busy", String(catalogStatus === "loading"));
+      catalogRoot.innerHTML = catalogStatus === "loading"
+        ? '<p class="catalog-loading">Загружаем каталог…</p>'
+        : '<div class="catalog-empty"><h3>Не удалось загрузить товары</h3><p>Проверьте подключение и попробуйте ещё раз.</p><button type="button" data-retry-catalog>Повторить</button></div>';
+      return;
+    }
+    catalogRoot.setAttribute("aria-busy", "false");
     const categories = catalogCategories();
     const tokens = normalizeSearch(searchText).split(/\s+/).filter(Boolean);
     let count = 0;
@@ -200,6 +216,10 @@
       markup += renderProductCards(items, category.symbol);
     });
     resultCount.textContent = positionLabel(count);
+    if (!markup && !searchText.trim() && (!activeFilterId || !categories.find(c => c.id === activeFilterId)?.items.length)) {
+      catalogRoot.innerHTML = '<div class="catalog-empty"><h3>' + (activeFilterId ? 'В этой категории пока нет товаров' : 'В каталоге пока нет товаров') + '</h3></div>';
+      return;
+    }
     catalogRoot.innerHTML = markup || '<div class="catalog-empty"><h3>Товары не найдены</h3><p>Выберите другую категорию или измените запрос.</p><button type="button" data-reset-filter>Показать все товары</button></div>';
   }
 
@@ -214,6 +234,7 @@
   });
   searchField.addEventListener("input", function() { searchText = searchField.value; renderCatalog(); });
   catalogRoot.addEventListener("click", function(event) {
+    if (event.target.closest("[data-retry-catalog]")) { refreshCatalog(); return; }
     if (event.target.closest("[data-reset-filter]")) {
       activeFilterId = ""; searchText = ""; searchField.value = ""; renderFilters(); renderCatalog(); return;
     }
@@ -229,6 +250,20 @@
   });
 
   function renderOrder() {
+    if (catalogStatus !== "ready") {
+      // No authoritative product list yet. Do NOT prune or save the stored cart here.
+      const waiting = catalogStatus === "loading";
+      orderItems.innerHTML = waiting ? '<li class="order-empty">Проверяем товары корзины…</li>'
+        : '<li class="order-empty">Не удалось проверить товары. Корзина сохранена. <button type="button" class="quantity-button" data-retry-catalog>Повторить</button></li>';
+      orderTotal.textContent = waiting ? "Проверяем цены…" : "Цены пока недоступны";
+      mobileCartCount.textContent = "Корзина";
+      mobileCartTotal.textContent = "";
+      desktopCartCount.textContent = "…";
+      sendOrder.dataset.orderDraft = ""; sendOrder.dataset.telegramUrl = "";
+      sendOrder.href = "#order"; sendOrder.setAttribute("aria-disabled", "true"); sendOrder.classList.add("is-disabled");
+      sendOrder.title = "Каталог пока недоступен";
+      return;
+    }
     const products = allProducts();
     const productById = new Map(products.map(function (product) { return [product.id, product]; }));
     let count = 0;
@@ -239,7 +274,7 @@
 
     cart.forEach(function (quantity, productId) {
       const product = productById.get(productId);
-      if (!product) {
+      if (!product || !product.available) {
         cart.delete(productId);
         removedStaleEntry = true;
         return;
@@ -295,6 +330,7 @@
   }
 
   function updateCart(productId, quantity) {
+    if (catalogStatus !== "ready" || !allProducts().some(item => item.id === productId && item.available)) return;
     if (quantity <= 0) cart.delete(productId);
     else cart.set(productId, Math.min(quantity, 999));
     saveCart();
@@ -365,6 +401,7 @@
   });
 
   orderItems.addEventListener("click", function (event) {
+    if (event.target.closest("[data-retry-catalog]")) { refreshCatalog(); return; }
     const plus = event.target.closest("[data-increase]");
     const minus = event.target.closest("[data-decrease]");
     const remove = event.target.closest("[data-remove]");
@@ -454,7 +491,42 @@
     }
   });
 
-  renderFilters();
-  renderCatalog();
-  renderOrder();
+  function redrawCatalog() {
+    renderFilters(); renderOrder(); renderCatalog();
+    if (catalogDialog.open) {
+      if (catalogStatus === "ready" && catalogCategories().some(c => c.id === activeCategoryId)) renderCategoryProducts(activeCategoryId);
+      else catalogDialog.close();
+    }
+  }
+  async function performRefresh() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      if (catalogStatus !== "ready") { catalogStatus = "loading"; redrawCatalog(); }
+      const next = await window.TAIBA_CATALOG_API.read(controller.signal);
+      const key = JSON.stringify(next);
+      if (catalogStatus === "ready" && key === snapshotKey) return;
+      liveCategories = next; snapshotKey = key; catalogStatus = "ready";
+      redrawCatalog();
+    } catch (_) {
+      liveCategories = []; snapshotKey = null; catalogStatus = "error";
+      redrawCatalog();
+    } finally { clearTimeout(timeout); }
+  }
+  function refreshCatalog() {
+    if (!pendingRequest) pendingRequest = performRefresh().finally(() => { pendingRequest = null; });
+    return pendingRequest;
+  }
+  function scheduleRefresh() {
+    if (document.visibilityState === "hidden") return;
+    clearTimeout(refreshTimer); refreshTimer = setTimeout(refreshCatalog, 100);
+  }
+  document.addEventListener("visibilitychange", scheduleRefresh);
+  window.addEventListener("pageshow", event => { if (event.persisted) scheduleRefresh(); });
+  window.addEventListener("online", scheduleRefresh);
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && typeof tg.isVersionAtLeast === "function" && tg.isVersionAtLeast("8.0") && typeof tg.onEvent === "function") {
+    tg.onEvent("activated", scheduleRefresh);
+  }
+  refreshCatalog();
 })();
