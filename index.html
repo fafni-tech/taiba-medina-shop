@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="theme-light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#4A121D">
+  <meta name="theme-color" content="#fbfaf8">
   <meta name="description" content="Бухуры, парфюмы и аксессуары из Медины с отправкой в Дагестан.">
-  <title>طيبة — товары из Медины</title>
-  <link rel="stylesheet" href="style.css?v=mobile-category-fit-2">
+  <title>طيبة — магазин в Медине</title>
+  <link rel="stylesheet" href="style.css?v=storefront-preview3">
   <script src="catalog.js" defer></script>
-  <script src="app.js?v=telegram-order-2" defer></script>
-</head>
+  <script src="order-transfer.js?v=1" defer></script><script src="app-light.js?v=3" defer></script>
+  <script src="photo-fit.js?v=1" defer></script>
+<link rel="stylesheet" href="theme-light.css?v=13"><script src="catalog-sticky.js?v=1" defer></script></head>
 <body>
   <main>
     <section class="hero" id="home" aria-labelledby="hero-title">
@@ -18,7 +19,7 @@
         <div class="header-left">
           <img class="header-calligraphy" src="assets/taiba-calligraphy-transparent.png" alt="طيبة" lang="ar" dir="rtl">
           <nav class="main-nav" aria-label="Главное меню">
-            <a href="#catalog">Каталог</a>
+            <a href="#catalog">Товары</a>
             <a href="#contacts">Контакты</a>
           </nav>
         </div>
@@ -29,10 +30,10 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-line"></span>МАГАЗИН В МЕДИНЕ</p>
           <h1 id="hero-title">Тепло Медины<br>ближе к дому</h1>
-          <p class="hero-text">Бухуры, парфюмы и аксессуары из Медины. Отправляем товары в Дагестан.</p>
+
           <div class="hero-actions">
-            <a class="button button-primary" href="#catalog">Собрать заказ <span aria-hidden="true">↘</span></a>
-            <a class="text-link" href="#contacts">Связаться <span aria-hidden="true">↗</span></a>
+            <a class="button button-primary" href="#catalog">Собрать заказ</a>
+            <a class="text-link" href="#contacts">Связаться</a>
           </div>
         </div>
         <img class="hero-logo-art" src="assets/taiba-calligraphy-transparent.png" alt="طيبة" lang="ar" dir="rtl">
@@ -40,17 +41,10 @@
 
     </section>
 
-    <section class="catalog-section section-wrap" id="catalog" aria-labelledby="catalog-title">
+    <section class="catalog-section section-wrap" id="catalog" aria-label="Товары">
       <div class="section-heading">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span>ВЫБЕРИТЕ СВОЁ</p>
-          <div class="catalog-title-row">
-            <img class="catalog-calligraphy" src="assets/taiba-calligraphy-transparent.png" alt="طيبة" lang="ar" dir="rtl">
-            <h2 id="catalog-title">Каталог</h2>
-          </div>
-        </div>
         <div class="catalog-heading-tools">
-          <p class="section-intro">Товары из Медины с отправкой в Дагестан.<br class="desktop-break"> Напишите нам, если нужна помощь с выбором.</p>
+
           <div class="currency-switch" role="group" aria-label="Валюта цен">
             <button type="button" data-currency="RUB" aria-pressed="true">₽ RUB</button>
             <button type="button" data-currency="SAR" aria-pressed="false">﷼ SAR</button>
@@ -59,6 +53,12 @@
         </div>
       </div>
 
+      <div class="catalog-toolbar">
+        <div class="catalog-filters" id="catalog-filters" role="group" aria-label="Категории товаров"></div>
+        <label class="catalog-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="catalog-search" type="search" placeholder="Найти товар" aria-label="Поиск товара"></label>
+        <button class="desktop-cart-toggle" id="desktop-cart-toggle" type="button" aria-label="Корзина" aria-controls="order" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15l1 13h-17l1-13Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="desktop-cart-count" id="desktop-cart-count">0</span></button>
+      </div>
+      <div class="catalog-preview-meta"><span id="catalog-count" aria-live="polite"></span></div>
       <div class="catalog-grid" id="catalog-grid" aria-live="polite">
         <p class="catalog-loading">Загружаем каталог…</p>
       </div>
@@ -77,32 +77,7 @@
         </div>
       </dialog>
 
-      <section class="order-panel" id="order" aria-labelledby="order-title">
-        <div class="order-heading">
-          <div class="order-icon" aria-hidden="true"><img class="order-logo" src="assets/taiba-calligraphy-transparent.png" alt=""></div>
-          <div>
-            <p class="eyebrow">ВАШ ВЫБОР</p>
-            <h3 id="order-title">Собрать заказ</h3>
-          </div>
-          <button class="mobile-order-close" id="mobile-order-close" type="button" aria-label="Закрыть корзину">×</button>
-        </div>
-        <div class="order-content">
-          <ul class="order-items" id="order-items" aria-live="polite">
-            <li class="order-empty">Пока ничего нет. Добавьте товары из каталога.</li>
-          </ul>
-          <div class="delivery-address-field">
-            <div class="delivery-address-heading">
-              <label for="delivery-address">Адрес доставки</label>
-            </div>
-            <textarea id="delivery-address" name="delivery-address" rows="2" maxlength="500" autocomplete="street-address" aria-describedby="delivery-address-hint" placeholder="Город, улица, дом, квартира" required></textarea>
-            <p class="delivery-address-hint" id="delivery-address-hint">Обязательное поле. Адрес будет добавлен в сообщение Telegram.</p>
-          </div>
-          <div class="order-bottom">
-            <p class="order-total"><span>Итого</span><strong id="order-total">Добавьте товары</strong></p>
-            <a class="button button-dark is-disabled" id="send-order" href="https://t.me/VOP_Q" target="_blank" rel="noreferrer" aria-disabled="true">Продолжить в Telegram <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </section>
+
     </section>
 
     <dialog class="product-gallery" id="bukhury-gallery" data-gallery-dialog aria-labelledby="bukhury-gallery-title">
@@ -183,10 +158,30 @@
     </section>
   </main>
 
-  <button class="desktop-cart-toggle" id="desktop-cart-toggle" type="button" aria-controls="order" aria-expanded="false">
-    <span>Корзина</span>
-    <span class="desktop-cart-count" id="desktop-cart-count">0</span>
-  </button>
+      <section class="order-panel" id="order" aria-labelledby="order-title">
+        <div class="order-heading">
+          <div class="order-icon" aria-hidden="true"><img class="order-logo" src="assets/taiba-calligraphy-transparent.png" alt=""></div>
+          <div><h3 id="order-title">Ваш выбор</h3></div>
+          <button class="mobile-order-close" id="mobile-order-close" type="button" aria-label="Закрыть корзину">×</button>
+        </div>
+        <div class="order-content">
+          <ul class="order-items" id="order-items" aria-live="polite">
+            <li class="order-empty">Пока ничего нет. Добавьте товары из каталога.</li>
+          </ul>
+          <div class="delivery-address-field">
+            <div class="delivery-address-heading">
+              <label for="delivery-address">Адрес доставки</label>
+            </div>
+            <textarea id="delivery-address" name="delivery-address" rows="2" maxlength="500" autocomplete="street-address" aria-describedby="delivery-address-hint" placeholder="Город, улица, дом, квартира" required></textarea>
+            <p class="delivery-address-hint" id="delivery-address-hint">Приём заказов пока не открыт. Адрес понадобится после подключения бота.</p>
+          </div>
+          <div class="order-bottom">
+            <p class="order-total"><span>Итого</span><strong id="order-total">Добавьте товары</strong></p>
+            <a class="button button-dark is-disabled" id="send-order" href="#order" aria-disabled="true">Заказать</a>
+          </div>
+        </div>
+      </section>
+  <div class="desktop-cart-backdrop" id="desktop-cart-backdrop" aria-hidden="true"></div>
 
   <div class="mobile-cart-bar" id="mobile-cart-bar" aria-live="polite">
     <div class="mobile-cart-summary">

@@ -1,0 +1,95 @@
+/* Alternative preview only. Original burgundy storefront remains untouched. */
+:root.theme-light{
+  --paper:#fbfaf8;--background:#fbfaf8;--surface:#fff;--surface-soft:#f5f1ec;
+  --catalog-card:#fff;--catalog-card-hover:#f7f0e8;--catalog-card-ink:#302126;
+  --catalog-card-muted:#76656a;--ink:#401922;--text:#401922;--muted:#77666a;
+  --moss:#77666a;--mahogany:#4a121d;--line:rgba(74,18,29,.13);--brass:#aa8350;--brass-light:#e8d6a4;
+}
+.theme-light body,.theme-light .section-wrap,.theme-light .catalog-section{background:#fbfaf8;color:#401922;}
+.theme-light .hero{background:#f4efe8;border-color:#e4dbcd;}
+.theme-light .hero .site-header{background:#fffdfa;border-color:#e0d7cd;}
+.theme-light .hero .main-nav a[href="#catalog"],.theme-light .hero .main-nav a[href="#contacts"]{background:#fffdfa;color:#4a121d;border-color:#d8c8c2;}
+.theme-light .hero .main-nav a[href="#catalog"]:hover,.theme-light .hero .main-nav a[href="#contacts"]:hover{background:#f2e7e1;}
+.theme-light .catalog-calligraphy{filter:none;}
+.theme-light .catalog-section .eyebrow,.theme-light .contact-section .eyebrow{color:#936b42;}
+.theme-light .catalog-section h2{color:#4a121d;}
+.theme-light .section-intro,.theme-light .exchange-rate,.theme-light .catalog-preview-meta{color:#756568;}
+.theme-light .catalog-filter{background:#fff;border:1px solid #e0d7d2;color:#4a121d;}
+.theme-light .catalog-filter[aria-pressed="true"]{background:#4a121d;border-color:#4a121d;color:#fff;}
+@media(hover:hover){.theme-light .catalog-filter:hover:not([aria-pressed="true"]){background:#f6eeeb;border-color:#cbb0b2;}}
+.theme-light .catalog-search{background:#fff;border-color:#dfd6cf;}
+.theme-light .catalog-search svg{stroke:#876a65;}
+.theme-light .catalog-search input{color:#401922;}
+.theme-light .catalog-search input::placeholder{color:#93817f;}
+.theme-light #catalog-grid .product-card{background:#fff;border:1px solid #e8e2da;box-shadow:0 4px 18px rgba(52,24,25,.045);}
+.theme-light #catalog-grid .product-photo{background:#fff;}
+.theme-light #catalog-grid .product-details{border-top:1px solid #f1ede7;}
+.theme-light #catalog-grid .product-details h4,.theme-light #catalog-grid .product-buy strong{color:#341f25;}
+.theme-light #catalog-grid .product-details p{color:#78696c;}
+.theme-light .catalog-empty{background:#fff;color:#4a121d;}
+.theme-light .contact-section{background:#fbfaf8;color:#401922;}
+.theme-light .contact-copy h2,.theme-light .contact-copy>p:last-child{color:#4a121d;}
+.theme-light .contact-card{background:#fff;border:1px solid #e4d8ca;box-shadow:0 5px 20px rgba(53,31,34,.08);}
+.theme-light .contact-decoration{opacity:.10;}
+.theme-light .contact-decoration img{filter:none;}
+.theme-light .site-footer{background:#4a121d;color:#fff5ea;}
+.theme-light .mobile-cart-bar,.theme-light .order-panel{background:#fff;border-color:#dfd2c8;box-shadow:0 8px 30px rgba(54,11,19,.14);}
+.theme-light .delivery-address-field textarea{background:#fbfaf8;}
+.theme-light .currency-switch{border-color:#d9c9bc;background:#fff;}
+.theme-light .currency-switch button[aria-pressed="true"]{background:#4a121d;color:#fff;}
+
+html.theme-light,.theme-light body,.theme-light main{background:#fbfaf8;color:#401922;}
+
+/* Full-bleed hero and sticky storefront navigation. */
+.theme-light .hero{width:100%;max-width:none;margin:0;border:0;border-radius:0;background:#fbfaf8;box-shadow:none;}
+.theme-light .hero::after{content:"";position:absolute;inset:auto 0 0;height:clamp(42px,7vw,96px);z-index:0;pointer-events:none;background:linear-gradient(to bottom,rgba(251,250,248,0),#fbfaf8);}
+.theme-light body{overflow-x:clip}
+.theme-light #catalog .catalog-toolbar{position:sticky;top:0;z-index:30;background:#fbfaf8;padding:11px 0 10px;border-bottom:1px solid rgba(74,18,29,.12);isolation:isolate;box-shadow:0 5px 10px rgba(251,250,248,.9);}
+.theme-light #catalog .catalog-preview-meta{scroll-margin-top:calc(var(--catalog-toolbar-height,70px) + 6px);}
+@media(max-width:760px){.theme-light .hero{margin:0;border:0;border-radius:0;}.theme-light #catalog .catalog-toolbar{padding:9px 0 4px;gap:8px;}}
+/* Remove the duplicate top navigation in the Mini App-style hero. */
+.theme-light .hero .site-header{display:none;}
+.theme-light .hero{min-height:0;padding-top:clamp(24px,4vw,54px);}
+.theme-light .hero-main{padding-top:0;}
+@media(max-width:760px){.theme-light .hero{padding-top:15px;}.theme-light .hero-main{padding-top:12px;}}
+/* Slightly larger medallion; center and rotation are unchanged. */
+.theme-light .hero .ambient-orb{width:min(162vw,2376px);}
+@media(max-width:760px){.theme-light .hero .ambient-orb{width:min(205.2vw,756px);}}
+.theme-light #catalog .section-heading{justify-content:flex-end;}
+
+/* Compact, unobtrusive actions at the upper-right of the hero. */
+.theme-light .hero .hero-actions{position:absolute;top:0;right:0;z-index:3;gap:8px;flex-wrap:nowrap;align-items:center;justify-content:flex-end;}
+.theme-light .hero .hero-actions a{min-height:34px;padding:0 13px;font:600 11px var(--sans);line-height:1;white-space:nowrap;background:rgba(255,255,255,.82);border:1px solid #d8c8c2;color:#4a121d;box-shadow:none;transform:none;}
+.theme-light .hero .hero-actions a:hover{background:#f6eeeb;border-color:#a98f90;color:#4a121d;box-shadow:none;transform:none;}
+@media(max-width:760px){.theme-light .hero .hero-actions{gap:5px;right:6px;top:0}.theme-light .hero .hero-actions a{min-height:32px;padding:0 9px;font-size:10px;}.theme-light .hero-copy .eyebrow{max-width:calc(100% - 155px);}}
+@media(max-width:350px){.theme-light .hero-copy{padding-top:35px}.theme-light .hero-copy .eyebrow{max-width:none;}}
+/* Desktop shopping bag and click-open centered cart. */
+@media (min-width:761px){
+.theme-light #catalog .catalog-toolbar{flex-wrap:nowrap;gap:10px}
+.theme-light #catalog .catalog-filters{flex:1 1 auto}
+.theme-light #catalog .catalog-search{flex:0 1 248px}
+.theme-light #catalog .desktop-cart-toggle{position:relative;top:auto;right:auto;z-index:auto;flex:0 0 46px;display:grid;place-items:center;width:46px;height:44px;min-height:44px;padding:0;border:1px solid #dfd6cf;border-radius:50%;background:#fff;color:#4a121d;box-shadow:none;transform:none}
+.theme-light #catalog .desktop-cart-toggle:hover{background:#f6eeeb;border-color:#b89b99;transform:none}
+.theme-light .desktop-cart-toggle svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.theme-light .desktop-cart-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;background:#4a121d;color:white;box-shadow:0 0 0 2px #fbfaf8;font-size:10px}
+.theme-light .desktop-cart-count:empty{display:none}
+.theme-light .desktop-cart-backdrop{position:fixed;inset:0;z-index:99;background:rgba(32,18,19,.40);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.theme-light.desktop-cart-open .desktop-cart-backdrop{opacity:1;visibility:visible}
+.theme-light.desktop-cart-open body{overflow:hidden}
+.theme-light #order{top:50%;left:50%;right:auto;width:min(540px,calc(100vw - 40px));max-height:calc(100dvh - 48px);border-radius:18px;padding:24px;transform:translate(-50%,-48%) scale(.98);z-index:101}
+.theme-light #order.is-open{transform:translate(-50%,-50%) scale(1)}
+.theme-light #order .mobile-order-close{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;margin-left:auto;border:1px solid #dfd6cf;border-radius:50%;background:white;color:#4a121d;font-size:22px;cursor:pointer}
+}
+@media(max-width:760px){.theme-light .desktop-cart-backdrop{display:none}.theme-light #catalog .desktop-cart-toggle{display:none}}
+
+.theme-light #order .order-icon{border:0;border-radius:0;background:transparent;box-shadow:none;}
+
+.theme-light #order .order-heading{gap:14px;align-items:center}.theme-light #order .order-icon{width:66px;height:48px;flex:0 0 66px}.theme-light #order .order-logo{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}.theme-light #order #order-title{font-size:23px;color:#4a121d;line-height:1.2}
+@media(max-width:760px){.theme-light #order .order-icon{width:54px;height:38px;flex-basis:54px}.theme-light #order #order-title{font-size:20px}}
+
+/* Consistent cart controls in the light theme. */
+.theme-light #order .quantity-button,.theme-light #order .remove-button,.theme-light #order .mobile-order-close,.theme-light #order .button-dark{background:var(--catalog-card-hover);border:1px solid var(--catalog-card-ink);color:var(--catalog-card-ink);box-shadow:none}
+.theme-light #order .quantity-button:hover,.theme-light #order .remove-button:hover,.theme-light #order .mobile-order-close:hover,.theme-light #order .button-dark:not(.is-disabled):hover{background:#4a121d;border-color:#4a121d;color:#fff}
+
+/* Preview checkout remains safe, but retains the approved hover appearance. */
+.theme-light #order .button-dark:hover,.theme-light #order .button-dark.is-disabled:hover,.theme-light #order .button-dark.is-disabled:focus-visible{background:#4a121d;border-color:#4a121d;color:#fff;}
