@@ -60,13 +60,17 @@
     try { root.localStorage.setItem(REQUEST_STORAGE,JSON.stringify(Array.from(requests.entries()))); } catch (_) {}
   }
 
-  async function prepareOrder(input,initData) {
+  async function prepareOrder(input,initData,expectedMode="test") {
+    if (!["test","request"].includes(expectedMode)) throw orderError("mode_changed");
     if (typeof initData !== "string" || !initData.trim()) throw orderError("invalid_init_data");
     const payload = orderPayload(input);
     if (!root.crypto || !root.crypto.subtle || !root.crypto.randomUUID) throw orderError("unsafe_context");
     // Store only a digest and a random identifier, never the address or Telegram
     // authentication string. Retrying the same checkout after reload reuses the ID.
-    const bytes = await root.crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload)));
+    // Preserve idempotency for existing test-mode retries; request mode is a
+    // distinct semantic intent and must never replay a test submission.
+    const fingerprint = (expectedMode === "request" ? "request:" : "") + JSON.stringify(payload);
+    const bytes = await root.crypto.subtle.digest("SHA-256",new TextEncoder().encode(fingerprint));
     const key = Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,"0")).join("");
     restoreRequests();
     let requestId = requests.get(key);
@@ -77,7 +81,7 @@
       while (requests.size > 32) requests.delete(requests.keys().next().value);
       persistRequests();
     }
-    return {key, body:{initData,requestId,...payload}};
+    return {key, expectedMode, body:{initData,requestId,expectedMode,...payload}};
   }
 
   function completeOrder(attempt) {
@@ -98,10 +102,13 @@
       if ((response.status !== 200 && response.status !== 201) || !data || data.ok !== true ||
           !["sent","pending","partial"].includes(data.notification) ||
           !["string","number"].includes(typeof data.orderId) || !String(data.orderId).trim() ||
-          data.mode !== "test" || !["string","number"].includes(typeof data.orderNumber) || !String(data.orderNumber).trim() ||
-          data.test !== true || typeof data.hasDemoItems !== "boolean" || data.paymentTaken !== false || data.requiresConfirmation !== false ||
+          !["request","test"].includes(data.mode) || !["string","number"].includes(typeof data.orderNumber) || !String(data.orderNumber).trim() ||
+          typeof data.hasDemoItems !== "boolean" || data.paymentTaken !== false ||
+          data.test !== (data.mode === "test") || data.requiresConfirmation !== (data.mode === "request") ||
+          (data.mode === "request" && data.hasDemoItems !== false) ||
           !Number.isFinite(data.totalRub) || data.totalRub < 0 || data.currency !== attempt.body.currency)
         throw orderError("unconfirmed_order");
+      if (data.mode !== attempt.expectedMode) throw orderError("mode_changed");
       return data;
     } catch (error) {
       if (error && error.code && typeof error.code === "string") throw error;

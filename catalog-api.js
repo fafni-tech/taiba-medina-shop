@@ -52,7 +52,7 @@
       mode:"cors", redirect:"error", cache:"no-store", referrerPolicy:"no-referrer", signal});
     if (!response.ok) throw new Error("Каталог временно недоступен");
     const payload = await response.json();
-    return {categories:parse(payload),ordersMode:payload.ordersMode === "test" ? "test" : "disabled"};
+    return {categories:parse(payload),ordersMode:["request","test"].includes(payload.ordersMode) ? payload.ordersMode : "disabled"};
   }
   root.TAIBA_CATALOG_API = Object.freeze({read, parse});
 })(typeof window !== "undefined" ? window : globalThis);

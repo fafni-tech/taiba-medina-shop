@@ -22,6 +22,14 @@
   let ordersMode = "disabled";
   let lastKnownProducts = new Map();
 
+  function ordersEnabled() { return ordersMode === "request" || ordersMode === "test"; }
+  function canOrderProduct(item) {
+    return Boolean(item && item.available && item.orderable && (ordersMode !== "request" || !item.demo));
+  }
+  function cartProductAvailable(item) {
+    return Boolean(item && item.available && (!ordersEnabled() || canOrderProduct(item)));
+  }
+
   function telegramAuthorization() {
     const app = window.Telegram && window.Telegram.WebApp;
     return app && typeof app.initData === "string" && app.initData.trim() ? app.initData : "";
@@ -32,24 +40,24 @@
   }
   function syncCheckoutControls(enabled,reason) {
     const inside = Boolean(telegramAuthorization());
+    const enabledMode = ordersEnabled();
     const testingOrders = ordersMode === "test";
-    sendOrder.hidden = testingOrders && !inside;
-    openTelegramOrder.hidden = !testingOrders || inside;
-    addressHint.textContent = !testingOrders ? "Магазин готовится к открытию." :
-      inside ? "Укажите адрес доставки." : "Для отправки тестовой заявки откройте магазин через меню бота в Telegram.";
-    sendOrder.disabled = !testingOrders || !inside || !enabled || checkoutBusy;
+    sendOrder.hidden = enabledMode && !inside;
+    openTelegramOrder.hidden = !enabledMode || inside;
+    addressHint.textContent = !enabledMode ? "Приём заказов временно недоступен." :
+      inside ? "Укажите адрес доставки." : "Для оформления заказа откройте магазин через меню бота в Telegram.";
+    sendOrder.disabled = !enabledMode || !inside || !enabled || checkoutBusy;
     sendOrder.setAttribute("aria-disabled",String(sendOrder.disabled));
     sendOrder.classList.toggle("is-disabled",sendOrder.disabled);
-    sendOrder.title = !testingOrders ? "Магазин готовится к открытию" : reason || "";
+    sendOrder.title = !enabledMode ? "Приём заказов временно недоступен" : reason || "";
     sendOrder.textContent = checkoutBusy ? "Отправляем…" : "Заказать";
     deliveryAddress.disabled = checkoutBusy;
     orderPanel.setAttribute("aria-busy",String(checkoutBusy));
     modeNotice.hidden = !testingOrders || catalogStatus !== "ready";
     if (testingOrders) {
       const demo = checkoutItems().some(item => item && item.demo);
-      modeNotice.textContent = "Тестовая заявка, магазин ещё не открыт. Оплата не принимается." +
-        (demo ? " В корзине есть демонстрационные товары." : "");
-    }
+      modeNotice.textContent = "Тестовая заявка." + (demo ? " В корзине есть демонстрационные товары." : "");
+    } else modeNotice.textContent = "";
     document.querySelectorAll("[data-currency], #catalog-grid [data-add], #catalog-grid [data-catalog-decrease], #catalog-dialog-products [data-add], #catalog-dialog-products [data-catalog-decrease], #order-items button")
       .forEach(el => { el.disabled = checkoutBusy; });
   }
@@ -195,8 +203,7 @@
       const image = item.image
         ? '<img class="product-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.imageAlt || item.name || "Товар") + '" loading="lazy">'
         : '<div class="product-image product-image-placeholder" aria-hidden="true">' + escapeHtml(categorySymbol || "✧") + '</div>';
-      const controls = !item.available ? '<span class="product-availability">Нет в наличии</span>' :
-        ordersMode === "test" && !item.orderable ? '<span class="product-availability">Недоступен для заявки</span>' : quantity
+      const controls = !cartProductAvailable(item) ? '<span class="product-availability">Нет в наличии</span>' : quantity
         ? '<div class="product-stepper" aria-label="Количество товара в корзине">' +
           '<button class="product-step-button" type="button" data-catalog-decrease="' + itemId + '" aria-label="Уменьшить количество: ' + itemName + '">−</button>' +
           '<span class="product-step-count" aria-live="polite">' + quantity + '</span>' +
@@ -311,7 +318,7 @@
     const products = new Map(allProducts().map(p => [p.id,p]));
     return Array.from(cart.entries()).map(([id,quantity]) => {
       const item = products.get(id);
-      return item && item.available && item.orderable ? {...item,quantity} : null;
+      return canOrderProduct(item) ? {...item,quantity} : null;
     });
   }
 
@@ -338,12 +345,12 @@
     cart.forEach(function (quantity,productId) {
       const current = productById.get(productId);
       const product = current || lastKnownProducts.get(productId);
-      const available = Boolean(current && current.available && Number.isFinite(current.price) && (ordersMode !== "test" || current.orderable));
+      const available = Boolean(cartProductAvailable(current) && Number.isFinite(current.price));
       const safeId = escapeHtml(productId);
       const safeName = escapeHtml(product && product.name || "Недоступный товар");
       if (available) total += current.price * quantity;
       else hasUnavailable = true;
-      const price = available ? formatMoney(current.price * quantity) : "Недоступен для заявки";
+      const price = available ? formatMoney(current.price * quantity) : "Нет в наличии";
       lines.push('<li class="order-line">' +
         '<div class="order-line-info"><span class="order-line-name">' + safeName + '</span>' +
         '<span class="order-line-price">' + price + '</span></div>' +
@@ -374,7 +381,7 @@
 
   function updateCart(productId, quantity) {
     if (checkoutBusy || catalogStatus !== "ready") return;
-    if (quantity > 0 && !allProducts().some(item => item.id === productId && item.available && (ordersMode !== "test" || item.orderable))) return;
+    if (quantity > 0 && !allProducts().some(item => item.id === productId && cartProductAvailable(item))) return;
     if (quantity > 0 && !cart.has(productId) && cart.size >= MAX_DISTINCT_PRODUCTS) {
       showCartFull();
       return;
@@ -614,7 +621,7 @@
     cart_limit:"В корзине больше 10 разных товаров. Удалите лишние позиции.",
     invalid_init_data:"Откройте магазин заново через меню бота в Telegram.",
     origin_forbidden:"Откройте официальный магазин через бот в Telegram.",
-    orders_not_open:"Магазин ещё не открыт. Приём тестовых заявок пока недоступен.",
+    orders_not_open:"Приём заказов временно недоступен. Корзина сохранена.",
     price_changed:"Цена изменилась. Проверьте новый итог и оформите заказ снова.",
     item_unavailable:"Наличие товаров изменилось. Проверьте состав корзины.",
     idempotency_conflict:"Не удалось подтвердить номер заказа. Свяжитесь с магазином в Telegram, прежде чем повторять заказ.",
@@ -622,21 +629,23 @@
     unsafe_context:"Откройте магазин через защищённую ссылку в Telegram.",
     orders_unavailable:"Приём заказов временно недоступен. Корзина сохранена, попробуйте позже.",
     unconfirmed_order:"Не удалось подтвердить ответ. Корзина сохранена, повторите попытку.",
+    mode_changed:"Режим оформления изменился. Обновлённый каталог нужно проверить перед повторной отправкой.",
     network_error:"Нет подтверждения от сервера. Корзина сохранена, повторите попытку."
   };
 
   sendOrder.addEventListener("click", async function (event) {
     event.preventDefault();
-    if (checkoutBusy || sendOrder.disabled || ordersMode !== "test" || !telegramAuthorization()) return;
+    if (checkoutBusy || sendOrder.disabled || !ordersEnabled() || !telegramAuthorization()) return;
     const items = checkoutItems();
     if (items.some(item => !item)) { renderOrder(); return; }
     const input = {items,address:deliveryAddress.value,currency:activeCurrency};
+    const submittedMode = ordersMode;
     checkoutBusy = true;
     setCheckoutNotice("");
     renderOrder();
     try {
       const transfer = window.TAIBA_ORDER_TRANSFER;
-      const attempt = await transfer.prepareOrder(input,telegramAuthorization());
+      const attempt = await transfer.prepareOrder(input,telegramAuthorization(),submittedMode);
       const result = await transfer.submitOrder(attempt);
       // A server-confirmed durable order is the only condition that clears the cart.
       // Never clear after a transport failure or an unknown response.
@@ -644,19 +653,24 @@
       saveCart();
       deliveryAddress.value = "";
       transfer.completeOrder(attempt);
-      setCheckoutNotice(result.notification === "sent" ?
-        "Тестовая заявка № " + result.orderNumber + " отправлена. Реальный заказ не оформлен." :
-        "Тестовая заявка № " + result.orderNumber + " сохранена. Уведомление ожидает отправки.","success");
+      const sent = result.notification === "sent";
+      const normal = result.mode === "request";
+      const number = " №" + result.orderNumber;
+      const summary = normal ? "Заказ" + number + (sent ? " отправлен." : " сохранён.") :
+        "Тестовая заявка" + number + (sent ? " отправлена." : " сохранена.");
+      const nextStep = sent ? (normal ? " Ожидайте подтверждения продавца." : "") :
+        " Уведомление ожидает отправки.";
+      setCheckoutNotice(summary + nextStep,"success");
       if (!openedBy) {
         clearTimeout(toastTimer);
-        cartToast.textContent = "Тестовая заявка № " + result.orderNumber + " сохранена";
+        cartToast.textContent = summary;
         cartToast.classList.add("is-visible");
         toastTimer = setTimeout(() => { cartToast.classList.remove("is-visible"); cartToast.textContent = ""; },3000);
       }
     } catch (error) {
       const code = error && error.code || "network_error";
       setCheckoutNotice(CHECKOUT_ERRORS[code] || CHECKOUT_ERRORS.network_error,"error");
-      if (code === "price_changed" || code === "item_unavailable") await refreshCatalog();
+      if (code === "price_changed" || code === "item_unavailable" || code === "mode_changed") await refreshCatalog();
     } finally {
       checkoutBusy = false;
       renderCatalog();
