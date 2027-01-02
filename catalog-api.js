@@ -21,6 +21,7 @@
       if (u.username || u.password || u.hash) return "";
       if (u.origin === worker && /^\/photo\/[a-zA-Z0-9_-]{1,150}$/.test(u.pathname) &&
           [...u.searchParams.keys()].every(k => k === "v")) return u.href;
+      if (u.origin === worker && /^\/gallery-photo\/[0-9a-f]{16}$/.test(u.pathname) && /^\?v=[0-9a-f]{16}$/.test(u.search)) return u.href;
       if (u.origin === pages && /^\/taiba-medina-shop\/assets\/catalog\/[a-zA-Z0-9._-]+\.(?:jpe?g|png|webp|avif)$/i.test(u.pathname) && !u.search) return u.href;
     } catch (_) { /* Invalid photo should not hide other catalogue items. */ }
     return "";
@@ -41,7 +42,7 @@
               p.price > Number.MAX_SAFE_INTEGER / 100 || typeof p.available !== "boolean") invalid();
           productIds.add(key);
           return {id:key, name:name(p.name), description:optional(p.description), price:p.price,
-            image:photo(p.image), imageAlt:optional(p.imageAlt) || optional(p.alt), available:p.available,
+            image:photo(p.image), images:[...new Set([p.image,...(Array.isArray(p.images)?p.images.slice(0,10):[])].map(photo).filter(Boolean))].slice(0,5), imageAlt:optional(p.imageAlt) || optional(p.alt), available:p.available,
             orderable:p.orderable === true, demo:p.demo === true};
         })
       };

@@ -8,10 +8,10 @@
   <title>طيبة — магазин в Медине</title>
   <link rel="stylesheet" href="style.css?v=storefront-preview3">
   <script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="telegram-expand.js?v=1" defer></script>
-  <script src="catalog-api.js?v=3" defer></script>
-  <script src="order-transfer.js?v=3" defer></script><script src="app-light.js?v=8" defer></script>
+  <script src="catalog-api.js?v=4" defer></script>
+  <script src="order-transfer.js?v=3" defer></script><script src="product-detail.js?v=2" defer></script><script src="app-light.js?v=9" defer></script>
   <script src="photo-fit.js?v=1" defer></script>
-<link rel="stylesheet" href="theme-light.css?v=16"><script src="catalog-sticky.js?v=1" defer></script></head>
+<link rel="stylesheet" href="theme-light.css?v=16"><script src="catalog-sticky.js?v=1" defer></script><link rel="stylesheet" href="product-detail.css?v=2"></head>
 <body>
   <main>
     <section class="hero" id="home" aria-labelledby="hero-title">
@@ -208,5 +208,28 @@
     <span>Медина · Дагестан</span>
     <a href="#home">Наверх ↑</a>
   </footer>
+    <dialog id="item-detail" aria-labelledby="td-title">
+      <div class="td-sheet">
+        <div class="td-scroll">
+          <div class="td-visual">
+            <div class="td-track" role="region" aria-label="Фотографии товара"></div>
+            <div class="td-counter" aria-live="off" hidden></div>
+            <button class="td-zoom td-icon" type="button" title="Увеличить фотографию" aria-label="Увеличить фотографию" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+            <button class="td-prev td-icon" type="button" aria-label="Предыдущее фото" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m14.5 5-7 7 7 7"/></svg></button>
+            <button class="td-next td-icon" type="button" aria-label="Следующее фото" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9.5 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="td-info">
+            <div class="td-thumbs" role="group" aria-label="Выбор фотографии" hidden></div>
+            <p class="td-category"></p><h2 id="td-title"></h2>
+            <div class="td-copy"><h3>Описание</h3><p class="td-description"></p></div>
+          </div>
+        </div>
+        <div class="td-foot"><div class="td-value"><span>Цена</span><strong class="td-price"></strong></div>
+          <button class="td-buy" type="button">В корзину <span aria-hidden="true">＋</span></button><div class="td-step" hidden><button class="td-minus" type="button" aria-label="Уменьшить количество">−</button><span class="td-qty" aria-live="polite"></span><button class="td-plus" type="button" aria-label="Увеличить количество">+</button></div><span class="td-stock" hidden>Нет в наличии</span>
+        </div>
+        <p class="td-notice" role="status"></p>
+        <button class="td-close td-icon" type="button" aria-label="Закрыть карточку товара"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+    </dialog>
 </body>
 </html>

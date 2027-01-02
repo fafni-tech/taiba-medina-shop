@@ -21,6 +21,7 @@
   let checkoutBusy = false;
   let ordersMode = "disabled";
   let lastKnownProducts = new Map();
+  let detail;
 
   function ordersEnabled() { return ordersMode === "request" || ordersMode === "test"; }
   function canOrderProduct(item) {
@@ -212,7 +213,7 @@
         : '<button class="add-button" type="button" data-add="' + itemId + '" aria-label="Добавить в корзину: ' + itemName + '">В корзину <span aria-hidden="true">+</span></button>';
       return '<article class="product-card" data-product-id="' + itemId + '">' +
         '<div class="product-photo">' + image + '</div>' +
-        '<div class="product-details"><h4>' + itemName + '</h4>' +
+        '<div class="product-details"><h4><button type="button" class="td-opener" aria-haspopup="dialog" aria-label="Подробнее: ' + itemName + '">' + itemName + '</button></h4>' +
         (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : "") +
         '<div class="product-buy"><strong>' + price + '</strong>' + controls + '</div></div>' +
         '</article>';
@@ -680,6 +681,7 @@
   });
 
   function redrawCatalog() {
+    if (detail) detail.refresh();
     renderFilters(); renderCatalog(); renderOrder();
     if (catalogDialog.open) {
       if (catalogStatus === "ready" && catalogCategories().some(c => c.id === activeCategoryId)) renderCategoryProducts(activeCategoryId);
@@ -716,5 +718,10 @@
   if (tg && typeof tg.isVersionAtLeast === "function" && tg.isVersionAtLeast("8.0") && typeof tg.onEvent === "function") {
     tg.onEvent("activated", scheduleRefresh);
   }
+  detail=window.TAIBA_DETAIL({
+    roots:[catalogRoot,catalogDialogProducts], get:id=>allProducts().find(p=>p.id===id),
+    price:formatMoney, count:id=>cart.get(id)||0, canBuy:p=>!checkoutBusy&&catalogStatus==="ready"&&cartProductAvailable(p),
+    full:()=>cart.size>=MAX_DISTINCT_PRODUCTS, change:updateCart
+  });
   refreshCatalog();
 })();
