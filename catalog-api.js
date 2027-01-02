@@ -3,6 +3,8 @@
   "use strict";
   const worker = "https://taiba-bot.msahbanov275.workers.dev";
   const pages = "https://fafni-tech.github.io";
+  const legacyPhotos = new Set(["accessory-01.jpg","accessory-02.jpg","accessory-03.jpg","bukhury-01.jpg","bukhury-02.jpg","bukhury-03.jpg","bukhury-04.jpg","perfume-01.jpg","perfume-02.jpg","perfume-03.jpg","perfume-04.jpg","perfume-05.jpg"]);
+  const localRoot = (()=>{try{const url=new URL("assets/catalog/",root.document?.currentScript?.src||root.location?.href);return /^https?:$/.test(url.protocol)&&(!root.location?.origin||url.origin===root.location.origin)?url:null;}catch(_){return null;}})();
   function invalid() { throw new Error("Некорректный ответ каталога"); }
   function plain(value) { return value !== null && typeof value === "object" && !Array.isArray(value); }
   function id(value) {
@@ -22,7 +24,16 @@
       if (u.origin === worker && /^\/photo\/[a-zA-Z0-9_-]{1,150}$/.test(u.pathname) &&
           [...u.searchParams.keys()].every(k => k === "v")) return u.href;
       if (u.origin === worker && /^\/gallery-photo\/[0-9a-f]{16}$/.test(u.pathname) && /^\?v=[0-9a-f]{16}$/.test(u.search)) return u.href;
-      if (u.origin === pages && /^\/taiba-medina-shop\/assets\/catalog\/[a-zA-Z0-9._-]+\.(?:jpe?g|png|webp|avif)$/i.test(u.pathname) && !u.search) return u.href;
+      // Existing GitHub-hosted photo references map to their exact bundled copy.
+      // Accept current-origin static photo URLs only for known included filenames.
+      if(u.origin===pages && /^\/taiba-medina-shop\/assets\/catalog\/[a-zA-Z0-9._-]+\.(?:jpe?g|png|webp|avif)$/i.test(u.pathname)&&!u.search){
+        const file=u.pathname.split("/").pop();
+        return localRoot&&legacyPhotos.has(file)?new URL(file,localRoot).href:u.href;
+      }
+      if(localRoot&&u.origin===localRoot.origin&&!u.search&&u.pathname.startsWith(localRoot.pathname)){
+        const file=u.pathname.slice(localRoot.pathname.length);
+        if(legacyPhotos.has(file)&&u.pathname===localRoot.pathname+file)return u.href;
+      }
     } catch (_) { /* Invalid photo should not hide other catalogue items. */ }
     return "";
   }

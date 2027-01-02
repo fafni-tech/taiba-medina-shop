@@ -32,7 +32,7 @@
   }
   function paint(img){
     if(!img.complete||!img.naturalWidth) return;
-    const box=img.closest(".product-photo");
+    const box=img.closest(".tc-frame")||img.closest(".product-photo");
     if(!box||!box.clientWidth||!box.clientHeight) return;
     const c=edgeColors(img);
     if(!c) return;

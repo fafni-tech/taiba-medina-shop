@@ -7,13 +7,13 @@
   <meta name="description" content="Бухуры, парфюмы и аксессуары из Медины с отправкой в Дагестан.">
   <title>طيبة — магазин в Медине</title>
   <link rel="stylesheet" href="style.css?v=storefront-preview3">
-  <script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="telegram-expand.js?v=1" defer></script>
-  <script src="catalog-api.js?v=4" defer></script>
-  <script src="order-transfer.js?v=3" defer></script><script src="product-detail.js?v=2" defer></script><script src="app-light.js?v=9" defer></script>
-  <script src="photo-fit.js?v=1" defer></script>
-<link rel="stylesheet" href="theme-light.css?v=16"><script src="catalog-sticky.js?v=1" defer></script><link rel="stylesheet" href="product-detail.css?v=2"></head>
+  <script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="telegram-expand.js?v=2" defer></script>
+  <script src="catalog-api.js?v=5" defer></script>
+  <script src="order-transfer.js?v=3" defer></script><script src="product-detail.js?v=5" defer></script><script src="customer-api.js?v=1" defer></script><script src="marketplace.js?v=1" defer></script><script src="app-light.js?v=11" defer></script>
+  <script src="photo-fit.js?v=2" defer></script>
+<link rel="stylesheet" href="theme-light.css?v=16"><script src="catalog-sticky.js?v=1" defer></script><link rel="stylesheet" href="product-detail.css?v=5"><link rel="stylesheet" href="marketplace.css?v=3"></head>
 <body>
-  <main>
+  <main id="market-home">
     <section class="hero" id="home" aria-labelledby="hero-title">
       <div class="ambient-orb" aria-hidden="true"></div>
       <header class="site-header">
@@ -56,7 +56,7 @@
 
       <div class="catalog-toolbar">
         <div class="catalog-filters" id="catalog-filters" role="group" aria-label="Категории товаров"></div>
-        <label class="catalog-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="catalog-search" type="search" placeholder="Найти товар" aria-label="Поиск товара"></label>
+        <div class="market-search-row"><label class="catalog-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="catalog-search" type="search" placeholder="Найти товар" aria-label="Поиск товара"></label><button class="market-bell" id="market-bell" data-mk-route="events" type="button" aria-label="События магазина"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7.5-3 9h18c0-1.5-3-2-3-9ZM10 20a2.5 2.5 0 0 0 4 0"/></svg><span id="market-unread" hidden></span></button></div>
         <button class="desktop-cart-toggle" id="desktop-cart-toggle" type="button" aria-label="Корзина" aria-controls="order" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15l1 13h-17l1-13Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="desktop-cart-count" id="desktop-cart-count">0</span></button>
       </div>
       <div class="catalog-preview-meta"><span id="catalog-count" aria-live="polite"></span></div>
@@ -160,13 +160,8 @@
     </section>
   </main>
 
-      <section class="order-panel" id="order" aria-labelledby="order-title">
-        <div class="order-heading">
-          <div class="order-icon" aria-hidden="true"><img class="order-logo" src="assets/taiba-calligraphy-transparent.png" alt=""></div>
-          <div><h3 id="order-title">Ваш выбор</h3></div>
-          <button class="mobile-order-close" id="mobile-order-close" type="button" aria-label="Закрыть корзину">×</button>
-        </div>
-        <div class="order-content">
+      <section class="market-page" id="order" aria-labelledby="order-title" hidden>
+        <div class="mk-kicker">Твои покупки</div><h1 id="order-title" class="mk-heading">Корзина</h1><div class="mk-tabs" role="group" aria-label="Разделы корзины"><button type="button" data-mk-tab="basket" class="selected" aria-selected="true">Корзина <span id="market-cart-count">0</span></button><button type="button" data-mk-tab="wait" aria-selected="false">Лист ожидания <span id="market-wait-count">0</span></button></div><div class="order-content" id="market-cart-basket">
           <div class="order-scroll">
             <ul class="order-items" id="order-items" aria-live="polite">
               <li class="order-empty">Пока ничего нет. Добавьте товары из каталога.</li>
@@ -188,16 +183,8 @@
             <a class="button button-dark" id="open-telegram-order" href="https://t.me/tiba_maba_bot" hidden>Открыть Telegram</a>
           </div>
         </div>
-      </section>
-  <div class="desktop-cart-backdrop" id="desktop-cart-backdrop" aria-hidden="true"></div>
-
-  <div class="mobile-cart-bar" id="mobile-cart-bar" aria-live="polite">
-    <div class="mobile-cart-summary">
-      <strong id="mobile-cart-count">0 позиций</strong>
-      <span id="mobile-cart-total">0 ₽</span>
-    </div>
-    <button class="mobile-cart-button" id="mobile-cart-button" type="button" aria-controls="order" aria-expanded="false">Корзина</button>
-  </div>
+      <div id="market-cart-wait" hidden><div class="mk-wait-hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7.5-3 9h18c0-1.5-3-2-3-9ZM10 20a2.5 2.5 0 0 0 4 0"/></svg><div><h3>Узнайте о поступлении</h3><p>Когда товар вернётся в продажу, увидите уведомление под колокольчиком.</p></div></div><div id="market-wait-list" class="mk-rows" aria-live="polite"></div><p class="mk-wait-hint">Эти товары не входят в сумму заказа. Когда появятся, можно будет добавить их в корзину.</p></div></section>
+  <section id="market-favorites" class="market-page" aria-labelledby="market-favorites-title" hidden><div class="mk-kicker">Твоя подборка</div><h1 id="market-favorites-title" class="mk-heading">Избранное</h1><p class="mk-intro">Вещи, которые хочется сохранить.</p><div id="market-favorite-grid" aria-live="polite"></div></section><section id="market-events" class="market-page" aria-labelledby="market-events-title" hidden><div class="mk-events-head"><h1 id="market-events-title" class="mk-heading">События магазина</h1><button type="button" data-mk-close class="mk-circle" aria-label="Закрыть события магазина"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div id="market-events-list" class="mk-rows"></div></section>
 
   <div class="cart-toast" id="cart-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -210,13 +197,12 @@
   </footer>
     <dialog id="item-detail" aria-labelledby="td-title">
       <div class="td-sheet">
+        <div class="td-grip" aria-hidden="true"></div>
         <div class="td-scroll">
           <div class="td-visual">
             <div class="td-track" role="region" aria-label="Фотографии товара"></div>
-            <div class="td-counter" aria-live="off" hidden></div>
+            <button class="td-counter" type="button" aria-label="Следующее фото" hidden></button>
             <button class="td-zoom td-icon" type="button" title="Увеличить фотографию" aria-label="Увеличить фотографию" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
-            <button class="td-prev td-icon" type="button" aria-label="Предыдущее фото" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m14.5 5-7 7 7 7"/></svg></button>
-            <button class="td-next td-icon" type="button" aria-label="Следующее фото" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9.5 5 7 7-7 7"/></svg></button>
           </div>
           <div class="td-info">
             <div class="td-thumbs" role="group" aria-label="Выбор фотографии" hidden></div>
@@ -226,10 +212,10 @@
         </div>
         <div class="td-foot"><div class="td-value"><span>Цена</span><strong class="td-price"></strong></div>
           <button class="td-buy" type="button">В корзину <span aria-hidden="true">＋</span></button><div class="td-step" hidden><button class="td-minus" type="button" aria-label="Уменьшить количество">−</button><span class="td-qty" aria-live="polite"></span><button class="td-plus" type="button" aria-label="Увеличить количество">+</button></div><span class="td-stock" hidden>Нет в наличии</span>
-        </div>
+        <div id="market-detail-extra" hidden></div></div>
         <p class="td-notice" role="status"></p>
         <button class="td-close td-icon" type="button" aria-label="Закрыть карточку товара"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
     </dialog>
-</body>
+<nav id="market-nav" aria-label="Основное меню"><button type="button" data-mk-route="home" class="active" aria-current="page"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3V10Z"/></svg></i><span>Главная</span></button><button type="button" data-mk-route="favorites"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.2 5.2 0 0 0-7.4 0L12 6l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21l8.8-9a5.2 5.2 0 0 0 0-7.4Z"/></svg></i><span>Избранное</span></button><button type="button" data-mk-route="cart"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15l1 13h-17l1-13Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg></i><span id="market-nav-count" hidden>0</span><span>Корзина</span></button></nav><div id="market-feedback" role="status" aria-live="polite" hidden></div></body>
 </html>

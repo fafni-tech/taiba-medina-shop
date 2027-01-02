@@ -21,7 +21,7 @@
   let checkoutBusy = false;
   let ordersMode = "disabled";
   let lastKnownProducts = new Map();
-  let detail;
+  let detail, market;
 
   function ordersEnabled() { return ordersMode === "request" || ordersMode === "test"; }
   function canOrderProduct(item) {
@@ -59,15 +59,10 @@
       const demo = checkoutItems().some(item => item && item.demo);
       modeNotice.textContent = "Тестовая заявка." + (demo ? " В корзине есть демонстрационные товары." : "");
     } else modeNotice.textContent = "";
-    document.querySelectorAll("[data-currency], #catalog-grid [data-add], #catalog-grid [data-catalog-decrease], #catalog-dialog-products [data-add], #catalog-dialog-products [data-catalog-decrease], #order-items button")
+    document.querySelectorAll("[data-currency], #catalog-grid [data-add], #catalog-grid [data-catalog-decrease], #catalog-dialog-products [data-add], #catalog-dialog-products [data-catalog-decrease], #market-favorite-grid [data-add], #market-favorite-grid [data-catalog-decrease], #market-wait-list [data-mk-move], #order-items button")
       .forEach(el => { el.disabled = checkoutBusy; });
   }
-  const mobileCartCount = document.getElementById("mobile-cart-count");
-  const mobileCartTotal = document.getElementById("mobile-cart-total");
-  const mobileCartButton = document.getElementById("mobile-cart-button");
-  const mobileCartClose = document.getElementById("mobile-order-close");
   const desktopCartToggle = document.getElementById("desktop-cart-toggle");
-  const desktopCartCount = document.getElementById("desktop-cart-count");
   const orderPanel = document.getElementById("order");
   const galleryDialogs = document.querySelectorAll("[data-gallery-dialog]");
   const cartToast = document.getElementById("cart-toast");
@@ -204,15 +199,19 @@
       const image = item.image
         ? '<img class="product-image" crossorigin="anonymous" referrerpolicy="no-referrer" src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.imageAlt || item.name || "Товар") + '" loading="lazy">'
         : '<div class="product-image product-image-placeholder" aria-hidden="true">' + escapeHtml(categorySymbol || "✧") + '</div>';
-      const controls = !cartProductAvailable(item) ? '<span class="product-availability">Нет в наличии</span>' : quantity
+      const photos = [...new Set([item.image,...(Array.isArray(item.images)?item.images:[])].filter(Boolean))].slice(0,5);
+      const photoMarkup = photos.length < 2 ? image : '<div class="tc-track" role="group" aria-label="Фотографии: '+itemName+'">'+photos.map((url,i)=>
+        '<div class="tc-frame"><img class="product-image" crossorigin="anonymous" referrerpolicy="no-referrer" draggable="false" loading="lazy" src="'+escapeHtml(url)+'" alt="'+(i===0?escapeHtml(item.imageAlt||item.name):itemName+', фото '+(i+1))+'"></div>'
+      ).join('')+'</div><button type="button" class="tc-index" aria-label="Следующее фото: '+itemName+'">1 / '+photos.length+'</button>';
+      const controls = !cartProductAvailable(item) ? '<span class="product-availability">Нет в наличии</span>'+(market?.waitControl(item)||"") : quantity
         ? '<div class="product-stepper" aria-label="Количество товара в корзине">' +
           '<button class="product-step-button" type="button" data-catalog-decrease="' + itemId + '" aria-label="Уменьшить количество: ' + itemName + '">−</button>' +
           '<span class="product-step-count" aria-live="polite">' + quantity + '</span>' +
           '<button class="product-step-button" type="button" data-add="' + itemId + '" aria-label="Добавить ещё: ' + itemName + '">+</button>' +
           '</div>'
         : '<button class="add-button" type="button" data-add="' + itemId + '" aria-label="Добавить в корзину: ' + itemName + '">В корзину <span aria-hidden="true">+</span></button>';
-      return '<article class="product-card" data-product-id="' + itemId + '">' +
-        '<div class="product-photo">' + image + '</div>' +
+      return '<article class="product-card'+(market?.isUnavailable(item)?" mk-sold":"")+'" data-product-id="' + itemId + '">' +
+        '<div class="product-photo">' + photoMarkup + (market?.heart(item)||"")+'</div>' +
         '<div class="product-details"><h4><button type="button" class="td-opener" aria-haspopup="dialog" aria-label="Подробнее: ' + itemName + '">' + itemName + '</button></h4>' +
         (item.description ? '<p>' + escapeHtml(item.description) + '</p>' : "") +
         '<div class="product-buy"><strong>' + price + '</strong>' + controls + '</div></div>' +
@@ -232,6 +231,7 @@
     catalogDialogProducts.innerHTML = items.length
       ? renderProductCards(items, category.symbol)
       : '<p class="category-empty">В этом разделе пока нет товаров. Напишите нам в Telegram, чтобы узнать наличие.</p>';
+    if(detail)detail.restoreCards(catalogDialogProducts);
   }
 
 
@@ -287,6 +287,7 @@
       return;
     }
     catalogRoot.innerHTML = markup || '<div class="catalog-empty"><h3>Товары не найдены</h3><p>Выберите другую категорию или измените запрос.</p><button type="button" data-reset-filter>Показать все товары</button></div>';
+    if(detail)detail.restoreCards(catalogRoot);
   }
 
   filterRoot.addEventListener("click", function(event) {
@@ -331,9 +332,7 @@
       orderItems.innerHTML = waiting ? '<li class="order-empty">Проверяем товары корзины…</li>'
         : '<li class="order-empty">Не удалось проверить товары. Корзина сохранена. <button type="button" class="quantity-button" data-retry-catalog>Повторить</button></li>';
       orderTotal.textContent = waiting ? "Проверяем цены…" : "Цены пока недоступны";
-      mobileCartCount.textContent = positionLabel(cart.size);
-      mobileCartTotal.textContent = "";
-      desktopCartCount.textContent = String(cart.size);
+      market?.render();
       syncCheckoutControls(false,"Каталог пока недоступен");
       return;
     }
@@ -349,25 +348,26 @@
       const available = Boolean(cartProductAvailable(current) && Number.isFinite(current.price));
       const safeId = escapeHtml(productId);
       const safeName = escapeHtml(product && product.name || "Недоступный товар");
+      const art=current?.image?'<button class="td-opener mk-thumb-button" type="button" aria-label="Подробнее: '+safeName+'"><img class="mk-thumb" src="'+escapeHtml(current.image)+'" alt="" referrerpolicy="no-referrer"></button>':'<span class="mk-thumb mk-placeholder"></span>';
       if (available) total += current.price * quantity;
       else hasUnavailable = true;
       const price = available ? formatMoney(current.price * quantity) : "Нет в наличии";
-      lines.push('<li class="order-line">' +
-        '<div class="order-line-info"><span class="order-line-name">' + safeName + '</span>' +
-        '<span class="order-line-price">' + price + '</span></div>' +
-        '<div class="order-line-controls">' +
+      lines.push('<li class="order-line mk-row'+(!available?' sold':'')+'"'+(current?' data-product-id="'+safeId+'"':'')+'>'+art+
+        '<div class="mk-row-info"><span class="mk-category">'+escapeHtml(product?.categoryName||"")+'</span>'+
+        (current?'<button class="td-opener mk-name" type="button">'+safeName+'</button>':'<span class="mk-name">'+safeName+'</span>')+
+        '<span class="order-line-price">'+price+'</span>'+
+        '<div class="mk-row-end"><div class="order-line-controls">' +
         (available ? '<button class="quantity-button" type="button" data-decrease="' + safeId + '" aria-label="Уменьшить количество: ' + safeName + '">−</button>' : "") +
         '<span class="order-quantity" aria-label="Количество">' + quantity + '</span>' +
         (available ? '<button class="quantity-button" type="button" data-increase="' + safeId + '" aria-label="Увеличить количество: ' + safeName + '">+</button>' : "") +
-        '<button class="remove-button" type="button" data-remove="' + safeId + '" aria-label="Удалить ' + safeName + '">Удалить</button>' +
-        '</div></li>');
+        '</div>'+
+        (!available&&current&&market?.isUnavailable(current)&&ordersMode==="request"?'<button class="mk-link" data-mk-move-unavailable="'+safeId+'">В лист ожидания</button>':'')+
+        '<button class="remove-button mk-trash" type="button" data-remove="' + safeId + '" aria-label="Удалить ' + safeName + '">'+(market?.svg("trash")||"×")+'</button></div></div></li>');
     });
     orderItems.innerHTML = lines.length ? lines.join("") : '<li class="order-empty">Пока ничего нет. Добавьте товары из каталога.</li>';
     const totalLabel = hasUnavailable ? "Уточните состав" : formatMoney(total);
     orderTotal.textContent = cart.size ? totalLabel : "Добавьте товары";
-    mobileCartCount.textContent = positionLabel(cart.size);
-    mobileCartTotal.textContent = totalLabel;
-    desktopCartCount.textContent = String(cart.size);
+    market?.render();
     const overLimit = cart.size > MAX_DISTINCT_PRODUCTS;
     cartLimitWarning.hidden = !overLimit;
     const validAddress = deliveryAddress.value.trim().length > 0 && deliveryAddress.value.trim().length <= 500;
@@ -481,142 +481,7 @@
     if (!checkoutBusy) { setCheckoutNotice(""); renderOrder(); }
   });
 
-  const root = document.documentElement;
-  const desktopMedia = window.matchMedia("(min-width: 761px)");
-  const backdrop = document.getElementById("desktop-cart-backdrop");
-  const viewport = window.visualViewport;
-  let openedBy = null;
-  let savedScroll = null;
-  let background = [];
-  let drag = null;
-  let settling = null;
-  const grip = orderPanel.querySelector(".order-heading");
-
-  function sizeMobileCart() {
-    if (!savedScroll || !viewport || viewport.scale !== 1) return;
-    // A soft keyboard can shrink or pan the visible area without resizing the page.
-    const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
-    root.style.setProperty("--cart-keyboard", covered + "px");
-    root.style.setProperty("--cart-visible-height", viewport.height + "px");
-  }
-
-  function openCart(trigger) {
-    if (openedBy) return;
-    // A catalogue notice must not cover an input or the checkout inside the sheet.
-    clearTimeout(toastTimer);
-    cancelAnimationFrame(toastFrame);
-    [cartToast,catalogCartToast].forEach(el => { el.classList.remove("is-visible"); el.textContent = ""; });
-    openedBy = trigger;
-    if (trigger === mobileCartButton) {
-      savedScroll = {x: window.scrollX, y: window.scrollY};
-      root.style.setProperty("--cart-page-top", -savedScroll.y + "px");
-      root.classList.add("mobile-cart-open");
-      sizeMobileCart();
-      if (viewport) {
-        viewport.addEventListener("resize", sizeMobileCart);
-        viewport.addEventListener("scroll", sizeMobileCart);
-      }
-    } else {
-      root.classList.add("desktop-cart-open");
-    }
-    background = Array.from(document.querySelectorAll("body > main, body > footer")).filter(el => !el.inert);
-    background.forEach(el => { el.inert = true; });
-    trigger.setAttribute("aria-expanded", "true");
-    orderPanel.setAttribute("role", "dialog");
-    orderPanel.setAttribute("aria-modal", "true");
-    orderPanel.classList.add("is-open");
-    orderPanel.querySelector(".order-scroll").scrollTop = 0;
-    mobileCartClose.focus({preventScroll:true});
-  }
-
-  function closeCart() {
-    if (!openedBy) return;
-    drag = null;
-    if (settling) { settling.onfinish = null; settling.cancel(); settling = null; }
-    orderPanel.style.removeProperty("--cart-drag");
-    const trigger = openedBy;
-    openedBy = null;
-    if (orderPanel.contains(document.activeElement)) document.activeElement.blur();
-    trigger.setAttribute("aria-expanded", "false");
-    orderPanel.classList.remove("is-open");
-    orderPanel.removeAttribute("role");
-    orderPanel.removeAttribute("aria-modal");
-    background.forEach(el => { el.inert = false; });
-    background = [];
-    root.classList.remove("desktop-cart-open", "mobile-cart-open");
-    if (savedScroll) {
-      if (viewport) {
-        viewport.removeEventListener("resize", sizeMobileCart);
-        viewport.removeEventListener("scroll", sizeMobileCart);
-      }
-      for (const key of ["--cart-page-top", "--cart-keyboard", "--cart-visible-height"]) root.style.removeProperty(key);
-      // This page normally uses smooth anchor scrolling. Returning to its saved
-      // offset must be immediate, including on WebKit after releasing a fixed body.
-      const previous = root.style.scrollBehavior;
-      root.style.scrollBehavior = "auto";
-      window.scrollTo(savedScroll.x, savedScroll.y);
-      root.style.scrollBehavior = previous;
-      savedScroll = null;
-    }
-    if (trigger.getClientRects().length) trigger.focus({preventScroll:true});
-  }
-
-  // The header is the grip. Starting a swipe over the list, textarea or ×
-  // never captures that gesture, so native scrolling and editing remain intact.
-  grip.addEventListener("pointerdown", function (event) {
-    if (!savedScroll || drag || settling || !event.isPrimary || event.button !== 0 ||
-        event.target.closest("button, a, textarea, input")) return;
-    drag = {id:event.pointerId, y:event.clientY, t:event.timeStamp};
-    grip.setPointerCapture(event.pointerId);
-  });
-  grip.addEventListener("pointermove", function (event) {
-    if (!drag || drag.id !== event.pointerId) return;
-    const distance = Math.max(0, event.clientY - drag.y);
-    orderPanel.style.setProperty("--cart-drag", distance + "px");
-  });
-  function finishDrag(event) {
-    if (!drag || drag.id !== event.pointerId) return;
-    const distance = parseFloat(orderPanel.style.getPropertyValue("--cart-drag")) || 0;
-    const speed = distance / Math.max(1, event.timeStamp - drag.t);
-    const dismiss = event.type === "pointerup" && (distance >= 80 || (distance >= 36 && speed > .65));
-    drag = null;
-    const destination = dismiss ? orderPanel.offsetHeight + 48 : 0;
-    if (!distance || matchMedia("(prefers-reduced-motion: reduce)").matches || !orderPanel.animate) {
-      orderPanel.style.removeProperty("--cart-drag");
-      if (dismiss) closeCart();
-      return;
-    }
-    settling = orderPanel.animate([
-      {transform:"translateY(" + distance + "px)"},
-      {transform:"translateY(" + destination + "px)"}
-    ], {duration:dismiss ? 170 : 150, easing:"ease-out", fill:"forwards"});
-    settling.onfinish = function () {
-      settling.cancel(); settling = null;
-      orderPanel.style.removeProperty("--cart-drag");
-      if (dismiss) closeCart();
-    };
-  }
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => grip.addEventListener(type, finishDrag));
-
-  mobileCartButton.addEventListener("click", () => openCart(mobileCartButton));
-  desktopCartToggle.addEventListener("click", () => openCart(desktopCartToggle));
-  mobileCartClose.addEventListener("click", closeCart);
-  backdrop.addEventListener("click", closeCart);
-  desktopMedia.addEventListener("change", closeCart);
-  document.addEventListener("keydown", function(event) {
-    if (!openedBy) return;
-    if (event.key === "Escape") { event.preventDefault(); closeCart(); return; }
-    if (event.key !== "Tab") return;
-    const controls = Array.from(orderPanel.querySelectorAll('button:not([disabled]),textarea:not([disabled]),a[href]:not([aria-disabled="true"])')).filter(el => el.getClientRects().length);
-    if (!controls.length) return;
-    const first = controls[0], last = controls[controls.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !orderPanel.contains(document.activeElement))) {
-      event.preventDefault(); last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !orderPanel.contains(document.activeElement))) {
-      event.preventDefault(); first.focus();
-    }
-  });
-
+  desktopCartToggle.hidden=true;
   const CHECKOUT_ERRORS = {
     invalid_order:"Проверьте состав корзины и адрес доставки.",
     cart_limit:"В корзине больше 10 разных товаров. Удалите лишние позиции.",
@@ -662,7 +527,7 @@
       const nextStep = sent ? (normal ? " Ожидайте подтверждения продавца." : "") :
         " Уведомление ожидает отправки.";
       setCheckoutNotice(summary + nextStep,"success");
-      if (!openedBy) {
+      if (market?.route()!=="cart") {
         clearTimeout(toastTimer);
         cartToast.textContent = summary;
         cartToast.classList.add("is-visible");
@@ -719,9 +584,22 @@
     tg.onEvent("activated", scheduleRefresh);
   }
   detail=window.TAIBA_DETAIL({
-    roots:[catalogRoot,catalogDialogProducts], get:id=>allProducts().find(p=>p.id===id),
+    roots:[catalogRoot,catalogDialogProducts,document.getElementById("market-favorite-grid"),orderItems,document.getElementById("market-wait-list")], get:id=>allProducts().find(p=>p.id===id),
     price:formatMoney, count:id=>cart.get(id)||0, canBuy:p=>!checkoutBusy&&catalogStatus==="ready"&&cartProductAvailable(p),
-    full:()=>cart.size>=MAX_DISTINCT_PRODUCTS, change:updateCart
+    full:()=>cart.size>=MAX_DISTINCT_PRODUCTS, change:updateCart, customerControls:p=>market?.detailControls(p)
   });
+  market=window.TAIBA_MARKETPLACE({
+    escape:escapeHtml, products:allProducts, catalogStatus:()=>catalogStatus, mode:()=>ordersMode,
+    price:formatMoney, quantity:id=>cart.get(id)||0, cartCount:()=>[...cart.values()].reduce((a,n)=>a+n,0),
+    cards:renderProductCards, restoreCards:r=>detail.restoreCards(r), openDetail:(id,r)=>detail.open(id,r),
+    refreshDetail:()=>detail.refresh(), checkoutBusy:()=>checkoutBusy, change:updateCart, refreshCatalog,
+    repaint:()=>{renderCatalog();renderOrder();if(catalogDialog.open&&activeCategoryId)renderCategoryProducts(activeCategoryId);}
+  });
+  document.getElementById("market-favorite-grid").addEventListener("click",e=>{
+    const add=e.target.closest("[data-add]"),minus=e.target.closest("[data-catalog-decrease]");
+    if(add) updateCart(add.dataset.add,(cart.get(add.dataset.add)||0)+1);
+    if(minus) updateCart(minus.dataset.catalogDecrease,(cart.get(minus.dataset.catalogDecrease)||0)-1);
+  });
+  market.start();
   refreshCatalog();
 })();
