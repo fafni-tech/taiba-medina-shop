@@ -41,7 +41,8 @@
               p.price > Number.MAX_SAFE_INTEGER / 100 || typeof p.available !== "boolean") invalid();
           productIds.add(key);
           return {id:key, name:name(p.name), description:optional(p.description), price:p.price,
-            image:photo(p.image), imageAlt:optional(p.imageAlt) || optional(p.alt), available:p.available};
+            image:photo(p.image), imageAlt:optional(p.imageAlt) || optional(p.alt), available:p.available,
+            orderable:p.orderable === true, demo:p.demo === true};
         })
       };
     });
@@ -50,7 +51,8 @@
     const response = await fetch(worker + "/catalog", {method:"GET", credentials:"omit",
       mode:"cors", redirect:"error", cache:"no-store", referrerPolicy:"no-referrer", signal});
     if (!response.ok) throw new Error("Каталог временно недоступен");
-    return parse(await response.json());
+    const payload = await response.json();
+    return {categories:parse(payload),ordersMode:payload.ordersMode === "test" ? "test" : "disabled"};
   }
   root.TAIBA_CATALOG_API = Object.freeze({read, parse});
 })(typeof window !== "undefined" ? window : globalThis);

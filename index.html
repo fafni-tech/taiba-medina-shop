@@ -8,10 +8,10 @@
   <title>طيبة — магазин в Медине</title>
   <link rel="stylesheet" href="style.css?v=storefront-preview3">
   <script src="https://telegram.org/js/telegram-web-app.js?65" defer></script><script src="telegram-expand.js?v=1" defer></script>
-  <script src="catalog-api.js?v=1" defer></script>
-  <script src="order-transfer.js?v=1" defer></script><script src="app-light.js?v=4" defer></script>
+  <script src="catalog-api.js?v=2" defer></script>
+  <script src="order-transfer.js?v=2" defer></script><script src="app-light.js?v=7" defer></script>
   <script src="photo-fit.js?v=1" defer></script>
-<link rel="stylesheet" href="theme-light.css?v=13"><script src="catalog-sticky.js?v=1" defer></script></head>
+<link rel="stylesheet" href="theme-light.css?v=16"><script src="catalog-sticky.js?v=1" defer></script></head>
 <body>
   <main>
     <section class="hero" id="home" aria-labelledby="hero-title">
@@ -76,6 +76,7 @@
           </div>
           <div class="modal-product-grid" id="catalog-dialog-products" aria-live="polite"></div>
         </div>
+        <div class="cart-toast catalog-cart-toast" id="catalog-cart-toast" role="status" aria-live="polite" aria-atomic="true"></div>
       </dialog>
 
 
@@ -166,19 +167,25 @@
           <button class="mobile-order-close" id="mobile-order-close" type="button" aria-label="Закрыть корзину">×</button>
         </div>
         <div class="order-content">
-          <ul class="order-items" id="order-items" aria-live="polite">
-            <li class="order-empty">Пока ничего нет. Добавьте товары из каталога.</li>
-          </ul>
-          <div class="delivery-address-field">
-            <div class="delivery-address-heading">
-              <label for="delivery-address">Адрес доставки</label>
+          <div class="order-scroll">
+            <ul class="order-items" id="order-items" aria-live="polite">
+              <li class="order-empty">Пока ничего нет. Добавьте товары из каталога.</li>
+            </ul>
+            <div class="delivery-address-field">
+              <div class="delivery-address-heading">
+                <label for="delivery-address">Адрес доставки</label>
+              </div>
+              <textarea id="delivery-address" name="delivery-address" rows="2" maxlength="500" autocomplete="street-address" aria-describedby="delivery-address-hint" placeholder="Город, улица, дом, квартира" required></textarea>
+              <p class="delivery-address-hint" id="delivery-address-hint">Укажите адрес, по которому нужно доставить заказ.</p>
             </div>
-            <textarea id="delivery-address" name="delivery-address" rows="2" maxlength="500" autocomplete="street-address" aria-describedby="delivery-address-hint" placeholder="Город, улица, дом, квартира" required></textarea>
-            <p class="delivery-address-hint" id="delivery-address-hint">Приём заказов пока не открыт. Адрес понадобится после подключения бота.</p>
           </div>
+          <p class="cart-limit-warning" id="cart-limit-warning" role="status" hidden>В корзине больше 10 разных товаров. Удалите лишние позиции, чтобы оформить заказ.</p>
+          <p class="checkout-mode-note" id="checkout-mode-note" hidden></p>
+          <p class="checkout-status" id="checkout-status" role="status" aria-live="polite" aria-atomic="true"></p>
           <div class="order-bottom">
             <p class="order-total"><span>Итого</span><strong id="order-total">Добавьте товары</strong></p>
-            <a class="button button-dark is-disabled" id="send-order" href="#order" aria-disabled="true">Заказать</a>
+            <button class="button button-dark is-disabled" id="send-order" type="button" disabled aria-disabled="true">Заказать</button>
+            <a class="button button-dark" id="open-telegram-order" href="https://t.me/tiba_maba_bot" hidden>Открыть Telegram</a>
           </div>
         </div>
       </section>
@@ -191,6 +198,8 @@
     </div>
     <button class="mobile-cart-button" id="mobile-cart-button" type="button" aria-controls="order" aria-expanded="false">Корзина</button>
   </div>
+
+  <div class="cart-toast" id="cart-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <footer class="site-footer">
     <a class="footer-brand" href="#home" aria-label="طيبة — на главную">
